@@ -2,6 +2,7 @@
   "name": "code-sensei",
   "private": true,
   "version": "2.1.0",
+  "description": "AI-powered multi-stage code reviewer and auto-fix web app with real-time Gemini streaming, 20+ languages, and a 1-free-trial Vercel proxy to BYOK privacy model.",
   "homepage": "https://code-sensei-intelligent-multi-stage.vercel.app",
   "type": "module",
   "scripts": {
