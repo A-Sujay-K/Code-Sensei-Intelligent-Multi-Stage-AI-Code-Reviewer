@@ -1,5 +1,6 @@
 # Code Sensei — Intelligent Multi-Stage AI Code Reviewer
 
+**Live Demo:** [https://code-sensei-intelligent-multi-stage.vercel.app](https://code-sensei-intelligent-multi-stage.vercel.app)  
 **Development Timeline:** May 2025 – Nov 2025
 
 An intelligent, multi-stage AI code review and auto-fix web application built with **React 19**, **Vite 6**, **Monaco Editor**, **Tailwind CSS 4**, and **Google Gemini** (`gemini-3.6-flash`), featuring a security-first **1-Free-Trial Serverless Proxy → BYOK (Bring Your Own Key)** flow.
