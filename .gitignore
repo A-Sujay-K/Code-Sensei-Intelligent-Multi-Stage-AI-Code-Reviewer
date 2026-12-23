@@ -8,10 +8,12 @@ yarn-error.log
 .env.local
 .env.*.local
 
-# Build outputs
+# Build & deployment outputs
 dist
 build
 .output
+.vite
+.vercel
 
 # IDE
 .vscode
@@ -28,5 +30,3 @@ build
 # Logs
 logs
 *.log
-
-.env.local

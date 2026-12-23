@@ -1,350 +1,105 @@
-# 🧠 Code Sensei - AI-Powered Code Reviewer
+# Code Sensei — Intelligent Multi-Stage AI Code Reviewer
 
-**Version:** 2.0.0 (Updated & Debugged)  
-**Status:** ✅ Fully Fixed and Ready to Use
+**Development Timeline:** May 2025 – Nov 2025
 
----
-
-## 📋 What's Been Fixed
-
-This is a completely debugged and updated version of the 1-year-old Code Sensei project.
-
-### Issues Fixed:
-✅ **Invalid import statement** - Line 9 had broken syntax  
-✅ **Wrong API package** - Updated from `@google/genai` to `@google/generative-ai`  
-✅ **Incorrect API class** - Changed `GoogleGenAI` to `GoogleGenerativeAI`  
-✅ **Model compatibility** - Updated to `gemini-1.5-flash` (more stable)  
-✅ **Dependencies** - Updated all packages to latest compatible versions  
-✅ **Vite config** - Fixed package references in build config  
-✅ **Package.json** - Added version 2.0.0, removed unused dependencies  
-✅ **Git config** - Improved .gitignore with comprehensive patterns  
+An intelligent, multi-stage AI code review and auto-fix web application built with **React 19**, **Vite 6**, **Monaco Editor**, **Tailwind CSS 4**, and **Google Gemini** (`gemini-3.6-flash`), featuring a security-first **1-Free-Trial Serverless Proxy → BYOK (Bring Your Own Key)** flow.
 
 ---
 
-## 🚀 Quick Start
+## Key Features
 
-### Prerequisites
-- Node.js 16+ 
-- npm 8+
-- Google Gemini API key (free)
+- **1 Free Trial → BYOK Privacy Model:** First-time visitors get 1 free streaming Review or Auto-Fix request through a Vercel serverless proxy (`/api/review`, `/api/fix`) without exposing any server API key. After that, users seamlessly enter their own Google AI Studio key stored only in `sessionStorage`.
+- **Real-Time Streaming Feedback:** Live token-by-token AI code reviews with a blinking cursor, deterministic skeleton loader, auto-scroll, and a **Stop** button to cancel mid-stream.
+- **Multi-Stage Analysis:** Quality rating, step-by-step explanation, bug/security/logic checks, static syntax pre-checks, and line-numbered recommendations.
+- **Auto-Fix with Undo:** Cleans and corrects code right inside Monaco Editor with one-click **Undo Fix**.
+- **20+ Languages Supported:** JavaScript, TypeScript, Python, Java, C#, C++, C, Go, Rust, PHP, Ruby, Swift, Kotlin, Dart, Scala, Perl, Haskell, Elixir, R, MATLAB, and Bash.
+- **Modern Accessible UI:** Responsive mobile-friendly split layout, working **Dark / Light** theme toggle, live AI status pill, syntax-highlighted Markdown responses with working copy buttons, keyboard-accessible controls, and `prefers-reduced-motion` support.
+- **Security Hardening:** Strict CSP and HTTP security headers (`vercel.json`), server-side origin checks, HMAC-signed `HttpOnly` trial cookie, rate limiting, max payload cap (`50,000` chars), bundled `highlight.js` CSS (no external CDN stylesheet), and React `ErrorBoundary`.
 
-### Step 1: Get Your API Key
+---
 
-1. Go to https://aistudio.google.com/app/apikey
-2. Click **"Create API Key"**
-3. Copy your key (looks like: `AIzaSy...`)
+## Architecture
 
-### Step 2: Setup Environment
+```
+First Visit (no BYOK key)
+  └─▶ GET /api/status ──▶ { trialAvailable: true }
+        └─▶ 1st Review/Fix ─▶ POST /api/review or /api/fix (server-side GEMINI_API_KEY)
+                                └─▶ Sets HttpOnly signed cookie + IP record
 
-```bash
-# Create .env file
-cp .env.example .env
-
-# Edit .env and paste your API key
-# VITE_GOOGLE_GENAI_API_KEY=your_key_here
+Subsequent Visits / Requests
+  └─▶ User enters own key (BYOK) ─▶ Stored in sessionStorage only
+        └─▶ Direct browser ─▶ Google Gemini API (zero server storage)
 ```
 
-### Step 3: Install & Run
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Frontend** | React 19, Vite 6, Tailwind CSS 4 |
+| **Editor** | Monaco Editor (`@monaco-editor/react`) |
+| **AI Backend** | Vercel Serverless Functions (`api/`) + `@google/generative-ai` |
+| **Markdown & Highlighting** | `react-markdown`, `rehype-highlight`, bundled `highlight.js` |
+| **Icons & Loaders** | `lucide-react`, `react-spinners` |
+
+---
+
+## Local Setup
 
 ```bash
-# Install dependencies
-npm install
-
-# Start development server
+git clone https://github.com/A-Sujay-K/Code-Sensei-Intelligent-Multi-Stage-AI-Code-Reviewer.git
+cd Code-Sensei-Intelligent-Multi-Stage-AI-Code-Reviewer
+npm ci
 npm run dev
 ```
 
-The app will open at `http://localhost:4173`
-
-### Step 4: Build for Production
-
-```bash
-npm run build
-npm run preview
-```
+App runs at `http://localhost:4173`. See [SETUP_GUIDE.md](SETUP_GUIDE.md) and [API_KEY_SETUP_GUIDE.md](API_KEY_SETUP_GUIDE.md) for testing the `/api/*` proxy with `npx vercel dev` and configuring environment variables.
 
 ---
 
-## 📊 What It Does
+## Project Structure
 
-**Code Sensei** is an AI-powered code review and fixing tool that:
-
-✨ **Reviews Code** - Deep analysis using Gemini AI
-- Quality rating (Better, Good, Normal, Bad)
-- Detailed improvement suggestions
-- Bug and logical error detection
-- Step-by-step explanation
-
-🔧 **Fixes Code** - Automatic code correction
-- Syntax error fixing
-- Quality improvements
-- Best practices application
-- Maintains original functionality
-
-🌍 **Supports 20+ Languages:**
-JavaScript, Python, Java, C#, C++, PHP, Ruby, Go, Swift, Kotlin, TypeScript, Rust, Dart, Scala, Perl, Haskell, Elixir, R, MATLAB, Bash
-
----
-
-## 🛠️ Technology Stack
-
-| Layer | Tech |
-|-------|------|
-| **Frontend** | React 19, Vite 6 |
-| **Editor** | Monaco Editor 0.52 |
-| **AI** | Google Gemini API (gemini-1.5-flash) |
-| **Styling** | Tailwind CSS 4 |
-| **UI Components** | Lucide Icons, React Select, React Markdown |
-| **Code Highlighting** | Rehype Highlight |
-
----
-
-## 📦 Project Structure
-
-```
-AI-Code-Reviewer-FIXED/
-├── src/
-│   ├── App.jsx              # Main app component (FIXED)
-│   ├── App.css              # Styling
-│   ├── main.jsx             # Entry point
-│   ├── index.css            # Global styles
-│   └── components/
-│       └── Navbar.jsx       # Navigation bar
+```text
+├── api/
+│   ├── _shared.js            # Security helpers, cookie signing, rate limit, prompts
+│   ├── status.js             # GET /api/status — free trial availability check
+│   ├── review.js             # POST /api/review — streaming trial code review
+│   └── fix.js                # POST /api/fix — trial auto-fix
 ├── public/
-│   └── vite.svg
-├── index.html               # HTML template
-├── package.json             # Dependencies (UPDATED)
-├── vite.config.js           # Vite config (FIXED)
-├── eslint.config.js         # Linting rules
-├── .env.example             # Environment template
-├── .gitignore               # Git ignore (UPDATED)
-└── README.md                # This file
+│   └── favicon.svg           # Custom Code Sensei icon
+├── src/
+│   ├── components/
+│   │   ├── ErrorBoundary.jsx # Crash recovery UI
+│   │   └── Navbar.jsx        # Theme toggle + live AI status badge
+│   ├── utils/
+│   │   └── codeReview.js     # Shared languages, prompts, AST text extractor
+│   ├── App.jsx               # Main editor, trial/BYOK flow, streaming panel
+│   ├── App.css               # Responsive layout, theme tokens, animations
+│   ├── index.css             # Tailwind entry
+│   └── main.jsx              # Bundled highlight.js CSS + ErrorBoundary mount
+├── vercel.json               # CSP, security headers & SPA rewrites
+├── vite.config.js            # Vite build & manual chunk config
+└── eslint.config.js          # ESLint config for src/ and api/
 ```
 
 ---
 
-## 🔑 Environment Variables
+## Deploying to Vercel
 
-Create a `.env` file in the project root:
+1. Push to GitHub `main`.
+2. Import this repo on [vercel.com](https://vercel.com) (Framework: **Vite**, Build: `npm run build`, Output: `dist`).
+3. Set these **server-only** Environment Variables:
+   - `GEMINI_API_KEY` (your key from Google AI Studio)
+   - `TRIAL_COOKIE_SECRET` (random 32-byte hex string)
+   - *(Optional)* `GEMINI_MODEL` (`gemini-3.6-flash`)
+4. Do **not** set `VITE_GOOGLE_GENAI_API_KEY` on a public deployment.
+5. Click **Deploy**.
 
-```env
-# Google Generative AI API Key
-# Get from: https://aistudio.google.com/app/apikey
-VITE_GOOGLE_GENAI_API_KEY=your_api_key_here
-```
-
-**⚠️ Important:**
-- Never commit `.env` file to version control
-- Never share your API key
-- Use different keys for dev/prod if needed
+> **Note:** On static-only hosts like GitHub Pages (`.github/workflows/static.yml`), `/api/*` functions do not exist, so the app gracefully starts directly in **BYOK** mode.
 
 ---
 
-## 📝 API Usage
+## License
 
-### Free Tier Limits
-- **Requests/minute:** 50 RPM
-- **Daily limit:** Applies
-- **Cost:** Free
-- **Best for:** Testing, learning, light usage
-
-### Paid Plan
-- **Requests/minute:** Unlimited
-- **Cost:** $0.075 per 1M input tokens
-- **Best for:** Production, frequent use
-
-Upgrade at: https://console.cloud.google.com/billing
-
----
-
-## 🐛 Troubleshooting
-
-### Error: "Failed to get response from AI service"
-
-**Solutions:**
-1. Check API key is correct and pasted without spaces
-2. Verify API is enabled: https://console.cloud.google.com
-3. Check browser console (F12) for detailed errors
-4. Ensure `.env` file exists and is read (restart dev server)
-
-### Error: "Quota exceeded"
-
-**Solutions:**
-1. **Free tier?** Wait until next day (quota resets at midnight UTC)
-2. **Upgrade plan** at https://console.cloud.google.com/billing
-3. **Create new API key** in different project for fresh quota
-
-### Port 4173 already in use
-
-Change the port in `vite.config.js`:
-```javascript
-server: {
-  port: 3000  // Change to any available port
-}
-```
-
-### Dependencies not installing
-
-Try:
-```bash
-npm install --legacy-peer-deps
-# OR
-npm cache clean --force
-npm install
-```
-
----
-
-## 📖 Usage Guide
-
-### Reviewing Code
-
-1. Select programming language from dropdown
-2. Paste your code in the left editor
-3. Click **"Review Code"** button
-4. Read detailed AI analysis on the right
-
-### Fixing Code
-
-1. Paste buggy/inefficient code
-2. Click **"Fix Code"** button
-3. Fixed version appears in editor
-4. Review changes and copy if satisfied
-
-### Error Indicators
-
-Red badge shows detected syntax/style issues:
-- Click to see issue details
-- Markers appear in editor
-- Hover for more information
-
-### Changing API Key
-
-Click **"Change API Key"** button:
-- Enter new key
-- Click Submit
-- Key saves to browser (localStorage)
-
----
-
-## 🔄 Update History
-
-**v2.0.0 (Current - Fully Fixed)**
-- ✅ Updated to `@google/generative-ai` (official package)
-- ✅ Fixed all API initialization issues
-- ✅ Updated all dependencies to latest versions
-- ✅ Model: `gemini-1.5-flash` (stable, fast)
-- ✅ Removed broken imports and syntax errors
-- ✅ Updated Vite and Tailwind configurations
-
-**v1.0.0 (Original - 1 year old)**
-- ❌ Used `@google/genai` (outdated)
-- ❌ Had syntax errors
-- ❌ Outdated dependencies
-- ❌ Broken API initialization
-
----
-
-## 🚦 Deployment
-
-### Vercel (Recommended)
-
-```bash
-npm run build
-# Deploy the 'dist' folder to Vercel
-```
-
-### GitHub Pages
-
-Update `vite.config.js`:
-```javascript
-export default defineConfig({
-  base: '/repository-name/',
-  // ... rest of config
-})
-```
-
-### Docker
-
-```dockerfile
-FROM node:20-alpine
-WORKDIR /app
-COPY package*.json ./
-RUN npm install
-COPY . .
-RUN npm run build
-EXPOSE 3000
-CMD ["npm", "run", "preview"]
-```
-
----
-
-## 📞 Support
-
-### Getting Help
-
-1. **Browser console** - F12, check Console tab for errors
-2. **Network tab** - F12 > Network, check API responses
-3. **Check .env** - Ensure API key is set correctly
-4. **Verify API** - Enable in Google Cloud Console
-
-### Common Issues & Fixes
-
-| Issue | Fix |
-|-------|-----|
-| App won't start | Run `npm install` and restart |
-| API key invalid | Copy fresh from AI Studio, check for spaces |
-| Quota exceeded | Upgrade plan or wait for reset |
-| Port in use | Change port in `vite.config.js` |
-| Slow responses | Free tier throttled, upgrade for speed |
-
----
-
-## 📜 License
-
-This project is provided as-is for educational and commercial use.
-
----
-
-## 🎯 Future Enhancements
-
-Potential improvements:
-- 🔄 Support for more AI models
-- 💾 Code history/version tracking
-- 🔐 Backend API for security
-- 📊 Analytics dashboard
-- 🌐 Multi-language UI
-- 📱 Mobile app version
-
----
-
-## ✅ Verification Checklist
-
-Before using, verify:
-
-- [ ] Node.js 16+ installed (`node -v`)
-- [ ] npm 8+ installed (`npm -v`)
-- [ ] `.env` file created with API key
-- [ ] `npm install` completed successfully
-- [ ] `npm run dev` starts without errors
-- [ ] App opens at http://localhost:4173
-- [ ] API key works (test with "Review Code")
-
----
-
-## 🎉 You're All Set!
-
-The project is now fully debugged and ready to use.
-
-### Next Steps:
-1. Create `.env` with your API key
-2. Run `npm install`
-3. Start with `npm run dev`
-4. Try reviewing some code!
-
-**Happy coding! 🚀**
-
----
-
-*Last Updated: April 2025*  
-*Version: 2.0.0 - Fully Debugged & Updated*
+Licensed under the [MIT License](LICENSE) — © 2025 Akarsh Sujay Kumar.

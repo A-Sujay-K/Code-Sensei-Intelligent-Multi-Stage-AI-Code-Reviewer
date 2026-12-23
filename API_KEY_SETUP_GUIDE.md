@@ -1,132 +1,41 @@
-# API Key Setup Guide - Code Sensei
+# API Key Setup & Security Guide — Code Sensei
 
-## Issue Fixed
+Code Sensei uses a **hybrid First-Use Free Trial + BYOK (Bring Your Own Key)** architecture so you never leak your private Gemini API key in browser JavaScript.
 
-**The Problem:** Line 9 of `src/App.jsx` contained an invalid import statement:
-```javascript
-import.meta.env.VITE_GOOGLE_GENAI_API_KEY
-```
+## How It Works
 
-This is invalid JavaScript syntax and was preventing the app from initializing properly, causing "API key invalid" errors.
+1. **First Use (Optional Server-Side Free Trial)**
+   - Hosted on **Vercel** with a serverless proxy at `/api/review` and `/api/fix`.
+   - Uses the **server-only** environment variable `GEMINI_API_KEY` (never prefixed with `VITE_`).
+   - Marks the visitor's trial as used via an `HttpOnly` signed cookie (`cs_trial_used`) plus best-effort IP tracking.
+2. **Subsequent Uses (BYOK — Bring Your Own Key)**
+   - Visitors enter their own free key from [Google AI Studio](https://aistudio.google.com/app/apikey).
+   - Stored strictly in `sessionStorage` (cleared automatically when the browser tab closes).
+   - Sent directly from the visitor's browser to Google's Gemini API — never stored on your server.
 
-**The Solution:** This line has been removed. The environment variable is correctly accessed on line 158:
-```javascript
-const DEFAULT_API_KEY = import.meta.env.VITE_GOOGLE_GENAI_API_KEY || "";
-```
+## Getting Your Free Google Gemini API Key
 
----
+1. Open [Google AI Studio](https://aistudio.google.com/app/apikey).
+2. Click **Create API Key**.
+3. Copy the generated key (`<your_api_key>`).
+4. **Never commit your key to GitHub** or share it publicly.
 
-## How to Setup Your API Key
+## Configuring Vercel (For the 1-Time Free Trial Proxy)
 
-### Step 1: Get Your Google GenAI API Key
+In **Vercel Project Settings → Environment Variables**, add:
 
-1. Go to [Google AI Studio](https://aistudio.google.com/app/apikey)
-2. Click **"Create API Key"** button
-3. Select your project (or create a new one)
-4. Copy your API key
+| Variable | Required | Exposure | Description |
+|---|---|---|---|
+| `GEMINI_API_KEY` | Yes (for free trial) | Server-only | Your Gemini API key for first-use trial requests |
+| `TRIAL_COOKIE_SECRET` | Recommended | Server-only | Random 32-byte hex string to sign trial cookies |
+| `GEMINI_MODEL` | Optional | Server-only | Defaults to `gemini-3.6-flash` |
+| `ALLOWED_ORIGINS` | Optional | Server-only | Extra comma-separated origins allowed to call `/api/*` |
 
-### Step 2: Configure the Environment Variable
+> **Important:** Do **not** set `VITE_GOOGLE_GENAI_API_KEY` on a public deployment — Vite embeds every `VITE_*` variable into public browser bundles.
 
-You have **two options**:
+## Recommended Key Restrictions in Google Cloud Console
 
-#### Option A: Using `.env` file (Recommended for Development)
-
-1. Create a `.env` file in the root directory (same level as `package.json`)
-2. Add the following line:
-   ```
-   VITE_GOOGLE_GENAI_API_KEY=your_api_key_here
-   ```
-3. Replace `your_api_key_here` with your actual API key
-4. Save the file
-
-Example `.env` file:
-```
-VITE_GOOGLE_GENAI_API_KEY=AIzaSyDjdj28djajdj28djajdj28djajdj28dja
-```
-
-#### Option B: Enter Key in App (Runtime)
-
-If you don't want to use a `.env` file:
-1. Start the app
-2. The app will prompt you to enter your API key
-3. Paste your API key in the input field
-4. Click "Submit"
-5. The key will be saved in your browser's localStorage
-
-### Step 3: Restart the Development Server
-
-If you used Option A (`.env` file):
-
-```bash
-# Kill the current dev server (Ctrl+C)
-# Then restart it
-npm run dev
-```
-
-The environment variable will now be loaded automatically.
-
----
-
-## Testing Your Setup
-
-1. Start the app: `npm run dev`
-2. If using `.env` file, the API key input should be hidden and the app should be ready to use
-3. Paste some code into the editor
-4. Click "Review Code" button
-5. Wait for the AI response
-
-If you see:
-- ✅ **AI analysis appears** → Your setup is correct!
-- ❌ **"API key invalid" error** → Your API key is wrong or not properly configured
-
----
-
-## Troubleshooting
-
-### Issue: "Please enter your Google GenAI API key first"
-
-**Causes & Solutions:**
-- [ ] No `.env` file created → Create one with your API key
-- [ ] API key is empty or wrong → Check your `.env` file or re-enter in the app
-- [ ] Dev server not restarted after creating `.env` → Restart with `npm run dev`
-
-### Issue: "Failed to initialize AI service"
-
-**Causes & Solutions:**
-- [ ] Invalid API key format → Double-check your key on [AI Studio](https://aistudio.google.com/app/apikey)
-- [ ] API key doesn't have proper permissions → Regenerate a new key
-- [ ] Network connectivity issue → Check your internet connection
-
-### Issue: Environment variable not loading
-
-**Solutions:**
-1. Verify `.env` file is in the root directory (not in `src/` or other folders)
-2. Verify the exact filename is `.env` (not `.env.local` or `.env.example`)
-3. Make sure the line format is: `VITE_GOOGLE_GENAI_API_KEY=your_key`
-4. Restart the dev server after saving the `.env` file
-
----
-
-## Files Changed
-
-- ✅ **src/App.jsx** - Removed invalid import statement on line 9
-- ✅ **.env.example** - Created as a template for users
-
----
-
-## Important Notes
-
-- ⚠️ Never commit your `.env` file to version control (it should be in `.gitignore`)
-- ⚠️ Never share your API key publicly
-- ⚠️ API key stored in browser localStorage is accessible to anyone with access to your browser
-- ⚠️ For production, consider using a backend server to securely handle API calls
-
----
-
-## Next Steps
-
-1. Create your `.env` file with your API key
-2. Restart the development server
-3. Start using Code Sensei to review and fix your code!
-
-**Happy Coding! 🚀**
+For your server key (`GEMINI_API_KEY`):
+- Restrict the API scope to **Generative Language API** only.
+- Set a daily/monthly quota or billing budget alert so unexpected traffic cannot cause surprise charges.
+- Rotate the key immediately if it is ever exposed.
