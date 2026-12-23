@@ -7,7 +7,8 @@ Code Sensei uses a **hybrid First-Use Free Trial + BYOK (Bring Your Own Key)** a
 1. **First Use (Optional Server-Side Free Trial)**
    - Hosted on **Vercel** with a serverless proxy at `/api/review` and `/api/fix`.
    - Uses the **server-only** environment variable `GEMINI_API_KEY` (never prefixed with `VITE_`).
-   - Marks the visitor's trial as used via an `HttpOnly` signed cookie (`cs_trial_used`) plus best-effort IP tracking.
+   - Marks **that individual browser** as used via an `HttpOnly`, HMAC-signed cookie (`cs_trial_used`) — **not** by hard-blocking the IP address, so multiple new users on the same Wi-Fi/campus/office network each get their own 1 free trial.
+   - Protects your quota from scripted abuse with generous per-network rate limits (default: 10 req/min and 25 trial req/day per IP, configurable via `TRIAL_IP_RPM` and `TRIAL_IP_DAILY_LIMIT`).
 2. **Subsequent Uses (BYOK — Bring Your Own Key)**
    - Visitors enter their own free key from [Google AI Studio](https://aistudio.google.com/app/apikey).
    - Stored strictly in `sessionStorage` (cleared automatically when the browser tab closes).

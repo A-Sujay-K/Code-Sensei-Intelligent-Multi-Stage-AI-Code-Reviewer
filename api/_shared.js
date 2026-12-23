@@ -5,8 +5,19 @@ export const DEFAULT_MODEL = process.env.GEMINI_MODEL || 'gemini-3.6-flash';
 export const MAX_CODE_CHARS = 50000;
 export const TRIAL_COOKIE_NAME = 'cs_trial_used';
 const MAX_TRACKED_IPS = 5000;
+
+// Generous network-level abuse protection so multiple NEW users on the same
+// Wi-Fi, campus, office NAT, or carrier CGNAT can each use their 1 free trial.
 const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_MAX_REQUESTS = 5;
+const RATE_LIMIT_MAX_PER_MIN = Math.max(
+  1,
+  Number.parseInt(process.env.TRIAL_IP_RPM || '10', 10) || 10
+);
+const DAILY_WINDOW_MS = 24 * 60 * 60 * 1000;
+const DAILY_IP_TRIAL_CAP = Math.max(
+  1,
+  Number.parseInt(process.env.TRIAL_IP_DAILY_LIMIT || '25', 10) || 25
+);
 
 export const ALLOWED_LANGUAGES = new Set([
   'javascript', 'python', 'java', 'csharp', 'cpp', 'c', 'php', 'ruby',
@@ -14,10 +25,11 @@ export const ALLOWED_LANGUAGES = new Set([
   'haskell', 'elixir', 'r', 'matlab', 'bash'
 ]);
 
-// Bounded in-memory stores (best-effort within a warm serverless instance).
-// For strict global persistence across cold starts/regions, back with Redis/KV.
-const usedTrialIps = new Set();
-const rateLimitBuckets = new Map();
+// Bounded in-memory rate-limit buckets (best-effort within a warm serverless instance).
+// NOTE: Trial ownership is tracked PER USER via an HttpOnly signed cookie — NOT by IP —
+// so a new user on the same network/Wi-Fi always gets their own 1 free trial.
+const minuteRateBuckets = new Map();
+const dailyIpTrialBuckets = new Map();
 
 const getSigningSecret = () => {
   const base = process.env.TRIAL_COOKIE_SECRET || process.env.GEMINI_API_KEY || '';
@@ -27,8 +39,16 @@ const getSigningSecret = () => {
 export const signTrialValue = (value = '1') => {
   const secret = getSigningSecret();
   if (!secret) return value;
-  const sig = crypto.createHmac('sha256', secret).update(value).digest('hex').slice(0, 24);
+  const sig = crypto.createHmac('sha256', secret).update(value).digest('hex').slice(0, 32);
   return `${value}.${sig}`;
+};
+
+const safeEqual = (a, b) => {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const bufA = Buffer.from(a, 'utf8');
+  const bufB = Buffer.from(b, 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
 };
 
 export const parseCookies = (cookieHeader = '') => {
@@ -62,7 +82,8 @@ export const hashIp = (ip) =>
   crypto.createHash('sha256').update(`cs-ip:${ip}`).digest('hex');
 
 export const applySecurityHeaders = (res) => {
-  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+  res.setHeader('Vary', 'Cookie');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -71,7 +92,6 @@ export const applySecurityHeaders = (res) => {
 export const isAllowedOrigin = (req) => {
   const origin = req.headers.origin;
   const host = req.headers.host;
-  // Allow same-origin requests without Origin header (e.g., direct navigation/curl checks)
   if (!origin || !host) return true;
   try {
     const parsedOrigin = new URL(origin);
@@ -86,49 +106,81 @@ export const isAllowedOrigin = (req) => {
   }
 };
 
-export const checkRateLimit = (ipHash) => {
+const bumpBucket = (map, key, windowMs, maxCount) => {
   const now = Date.now();
-  const existing = rateLimitBuckets.get(ipHash);
-  if (!existing || now - existing.windowStart > RATE_LIMIT_WINDOW_MS) {
-    if (rateLimitBuckets.size >= MAX_TRACKED_IPS) {
-      const oldestKey = rateLimitBuckets.keys().next().value;
-      if (oldestKey) rateLimitBuckets.delete(oldestKey);
+  const existing = map.get(key);
+  if (!existing || now - existing.windowStart > windowMs) {
+    if (map.size >= MAX_TRACKED_IPS) {
+      const oldestKey = map.keys().next().value;
+      if (oldestKey) map.delete(oldestKey);
     }
-    rateLimitBuckets.set(ipHash, { windowStart: now, count: 1 });
-    return true;
+    map.set(key, { windowStart: now, count: 1 });
+    return { allowed: true, count: 1 };
   }
-  if (existing.count >= RATE_LIMIT_MAX_REQUESTS) {
-    return false;
+  if (existing.count >= maxCount) {
+    return { allowed: false, count: existing.count };
   }
   existing.count += 1;
-  return true;
+  return { allowed: true, count: existing.count };
 };
 
+export const checkNetworkRateLimit = (ipHash) => {
+  const minuteCheck = bumpBucket(
+    minuteRateBuckets,
+    ipHash,
+    RATE_LIMIT_WINDOW_MS,
+    RATE_LIMIT_MAX_PER_MIN
+  );
+  if (!minuteCheck.allowed) {
+    return {
+      allowed: false,
+      code: 'RATE_LIMITED',
+      message:
+        'High trial activity from your network right now. Wait a minute to use your free trial, or enter your own Gemini API key for instant unlimited access.'
+    };
+  }
+
+  const dailyCheck = bumpBucket(
+    dailyIpTrialBuckets,
+    ipHash,
+    DAILY_WINDOW_MS,
+    DAILY_IP_TRIAL_CAP
+  );
+  if (!dailyCheck.allowed) {
+    return {
+      allowed: false,
+      code: 'NETWORK_DAILY_LIMIT',
+      message:
+        'Today’s shared network trial quota has been reached. Try again later or enter your own free Gemini API key to continue immediately.'
+    };
+  }
+
+  return { allowed: true };
+};
+
+// Backwards-compatible alias
+export const checkRateLimit = (ipHash) => checkNetworkRateLimit(ipHash).allowed;
+
+// Per-user trial check using ONLY this browser's signed HttpOnly cookie.
+// Never locks out a genuinely new user because another user on the same IP used a trial.
 export const hasUsedTrial = (req) => {
   const cookies = parseCookies(req.headers.cookie);
   const rawCookie = cookies[TRIAL_COOKIE_NAME];
-  if (rawCookie) {
-    const expected = signTrialValue('1');
-    if (rawCookie === expected || rawCookie === '1') {
-      return true;
-    }
-    // Any tampered trial cookie is treated as already used to deter bypass
-    if (getSigningSecret()) {
-      return true;
-    }
+  if (!rawCookie) return false;
+
+  const secret = getSigningSecret();
+  if (!secret) {
+    return rawCookie === '1';
   }
-  const ipHash = hashIp(getClientIp(req));
-  return usedTrialIps.has(ipHash);
+  const expected = signTrialValue('1');
+  if (safeEqual(rawCookie, expected)) {
+    return true;
+  }
+  // Treat tampered cookie values for the trial flag as already used to deter bypass
+  return true;
 };
 
-export const markTrialUsed = (req, res) => {
-  const ipHash = hashIp(getClientIp(req));
-  if (usedTrialIps.size >= MAX_TRACKED_IPS) {
-    const firstKey = usedTrialIps.values().next().value;
-    if (firstKey) usedTrialIps.delete(firstKey);
-  }
-  usedTrialIps.add(ipHash);
-
+export const markTrialUsed = (_req, res) => {
   const value = encodeURIComponent(signTrialValue('1'));
   const isProd = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
   const maxAge = 60 * 60 * 24 * 365; // 1 year

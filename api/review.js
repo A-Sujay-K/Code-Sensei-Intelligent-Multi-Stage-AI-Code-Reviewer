@@ -1,7 +1,7 @@
 import {
   applySecurityHeaders,
   buildReviewPrompt,
-  checkRateLimit,
+  checkNetworkRateLimit,
   getClientIp,
   getServerGeminiModel,
   hasUsedTrial,
@@ -46,13 +46,9 @@ export default async function handler(req, res) {
   }
 
   const ipHash = hashIp(getClientIp(req));
-  if (!checkRateLimit(ipHash)) {
-    return sendJsonError(
-      res,
-      429,
-      'RATE_LIMITED',
-      'Too many requests. Please wait a minute or enter your own Gemini API key.'
-    );
+  const rateCheck = checkNetworkRateLimit(ipHash);
+  if (!rateCheck.allowed) {
+    return sendJsonError(res, 429, rateCheck.code, rateCheck.message);
   }
 
   let body;
