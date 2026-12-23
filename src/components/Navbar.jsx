@@ -36,7 +36,7 @@ const Navbar = ({ theme = 'dark', onToggleTheme, aiStatus = 'needs-key', onOpenK
 
   return (
     <header
-      className={`nav flex items-center justify-between h-[70px] backdrop-blur-md border-b px-4 sm:px-8 transition-colors duration-200 ${
+      className={`nav shrink-0 w-full flex items-center justify-between h-[70px] backdrop-blur-md border-b px-4 sm:px-8 transition-colors duration-200 ${
         isDark
           ? 'bg-gradient-to-r from-purple-950/40 via-slate-950/60 to-indigo-950/40 border-purple-500/20'
           : 'bg-white/90 border-slate-200 shadow-sm'

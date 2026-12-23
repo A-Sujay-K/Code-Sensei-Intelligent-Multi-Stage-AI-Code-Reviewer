@@ -739,20 +739,22 @@ const App = () => {
               {/* First-use free trial banner */}
               {canUseTrial && (
                 <div
-                  className={`px-4 py-2 border-b text-xs flex flex-wrap items-center justify-between gap-2 ${
+                  className={`shrink-0 px-4 py-2 border-b text-xs flex flex-wrap items-center justify-between gap-2 ${
                     isDark
                       ? 'bg-emerald-950/40 border-emerald-800/40 text-emerald-200'
                       : 'bg-emerald-50 border-emerald-200 text-emerald-800'
                   }`}
                 >
                   <span className="flex items-center gap-1.5 font-medium">
-                    <Sparkles size={13} aria-hidden="true" />
-                    First-time visitor bonus: <strong>1 free AI request</strong> (Review or Fix), then Bring Your Own Key.
+                    <Sparkles size={13} className="shrink-0" aria-hidden="true" />
+                    <span>
+                      First-time visitor bonus: <strong>1 free AI request</strong> (Review or Fix), then Bring Your Own Key.
+                    </span>
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowApiKeyInput(true)}
-                    className="underline font-semibold hover:opacity-80 cursor-pointer"
+                    className="underline font-semibold hover:opacity-80 cursor-pointer shrink-0"
                   >
                     Use my own key
                   </button>
@@ -761,7 +763,7 @@ const App = () => {
 
               {/* Toolbar */}
               <div
-                className={`toolbar p-3 border-b ${
+                className={`shrink-0 toolbar px-3 py-2.5 border-b ${
                   isDark ? 'border-gray-800/70' : 'border-slate-200 bg-white/80'
                 }`}
               >
@@ -884,36 +886,38 @@ const App = () => {
               </div>
 
               {/* Monaco Editor */}
-              <div className="flex-1 min-h-0 relative editor-surface">
-                <Editor
-                  height="100%"
-                  theme={isDark ? 'vs-dark' : 'light'}
-                  language={getMonacoLanguage(selectedOption.value)}
-                  value={code}
-                  onChange={(val) => setCode(val ?? '')}
-                  onValidate={setMarkers}
-                  options={{
-                    minimap: { enabled: false },
-                    fontSize: 14,
-                    fontFamily: "'Fira Code', 'Cascadia Code', 'JetBrains Mono', Consolas, monospace",
-                    fontLigatures: true,
-                    scrollBeyondLastLine: false,
-                    automaticLayout: true,
-                    padding: { top: 14, bottom: 36 },
-                    smoothScrolling: true,
-                    cursorSmoothCaretAnimation: 'on',
-                    cursorBlinking: 'smooth',
-                    bracketPairColorization: { enabled: true },
-                    renderLineHighlight: 'all',
-                    lineHeight: 22
-                  }}
-                />
+              <div className="editor-surface flex flex-col relative">
+                <div className="flex-1 min-h-0 relative">
+                  <Editor
+                    height="100%"
+                    theme={isDark ? 'vs-dark' : 'light'}
+                    language={getMonacoLanguage(selectedOption.value)}
+                    value={code}
+                    onChange={(val) => setCode(val ?? '')}
+                    onValidate={setMarkers}
+                    options={{
+                      minimap: { enabled: false },
+                      fontSize: 14,
+                      fontFamily: "'Fira Code', 'Cascadia Code', 'JetBrains Mono', Consolas, monospace",
+                      fontLigatures: true,
+                      scrollBeyondLastLine: false,
+                      automaticLayout: true,
+                      padding: { top: 14, bottom: 14 },
+                      smoothScrolling: true,
+                      cursorSmoothCaretAnimation: 'on',
+                      cursorBlinking: 'smooth',
+                      bracketPairColorization: { enabled: true },
+                      renderLineHighlight: 'all',
+                      lineHeight: 22
+                    }}
+                  />
+                </div>
 
                 {/* Status Bar */}
                 <div
-                  className={`absolute bottom-0 left-0 right-0 h-7 backdrop-blur-sm border-t flex items-center px-4 text-xs gap-3 z-10 ${
+                  className={`shrink-0 h-8 backdrop-blur-sm border-t flex items-center px-4 text-xs gap-3 ${
                     isDark
-                      ? 'bg-gray-900/90 border-gray-800/60 text-gray-400'
+                      ? 'bg-gray-900/95 border-gray-800/70 text-gray-400'
                       : 'bg-slate-100/95 border-slate-200 text-slate-600'
                   }`}
                 >
@@ -955,7 +959,7 @@ const App = () => {
           }`}
         >
           <div
-            className={`p-3.5 border-b backdrop-blur-sm ${
+            className={`shrink-0 px-5 py-3.5 border-b backdrop-blur-sm ${
               isDark ? 'border-gray-800/70 bg-gray-900/40' : 'border-slate-200 bg-white/80'
             }`}
           >

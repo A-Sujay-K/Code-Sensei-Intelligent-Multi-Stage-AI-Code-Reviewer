@@ -1,81 +1,227 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+@layer base {
+  :root {
+    color-scheme: dark;
+    --bg-page: linear-gradient(135deg, #0a0a12 0%, #000000 50%, #05050d 100%);
+    --text-main: #ffffff;
+    --text-muted: #cbd5e1;
+    --select-bg: #1a1a24;
+    --select-border: rgba(63, 63, 70, 0.7);
+    --select-text: #ffffff;
+    --toolbar-bg: rgba(10, 10, 20, 0.65);
+    --shimmer-mid: rgba(255, 255, 255, 0.08);
+    --shimmer-edge: rgba(255, 255, 255, 0.02);
+  }
 
-:root {
-  color-scheme: dark;
-  --bg-page: linear-gradient(135deg, #0a0a12 0%, #000000 50%, #05050d 100%);
-  --text-main: #ffffff;
-  --text-muted: #cbd5e1;
-  --select-bg: #1a1a24;
-  --select-border: rgba(63, 63, 70, 0.7);
-  --select-text: #ffffff;
-  --toolbar-bg: rgba(10, 10, 20, 0.65);
-  --shimmer-mid: rgba(255, 255, 255, 0.08);
-  --shimmer-edge: rgba(255, 255, 255, 0.02);
-}
+  html[data-theme='light'] {
+    color-scheme: light;
+    --bg-page: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+    --text-main: #0f172a;
+    --text-muted: #334155;
+    --select-bg: #ffffff;
+    --select-border: #cbd5e1;
+    --select-text: #0f172a;
+    --toolbar-bg: rgba(255, 255, 255, 0.85);
+    --shimmer-mid: rgba(15, 23, 42, 0.08);
+    --shimmer-edge: rgba(15, 23, 42, 0.02);
+  }
 
-html[data-theme='light'] {
-  color-scheme: light;
-  --bg-page: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
-  --text-main: #0f172a;
-  --text-muted: #334155;
-  --select-bg: #ffffff;
-  --select-border: #cbd5e1;
-  --select-text: #0f172a;
-  --toolbar-bg: rgba(255, 255, 255, 0.85);
-  --shimmer-mid: rgba(15, 23, 42, 0.08);
-  --shimmer-edge: rgba(15, 23, 42, 0.02);
-}
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-height: 100vh;
+  }
 
-body {
-  margin: 0;
-  padding: 0;
-  background: var(--bg-page);
-  color: var(--text-main);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-  min-height: 100vh;
-}
-
-.app-shell {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-.main {
-  flex: 1;
-  min-height: calc(100vh - 70px);
-}
-
-.panel-left,
-.panel-right {
-  min-height: 55vh;
-}
-
-.editor-surface {
-  min-height: 360px;
-}
-
-@media (min-width: 1024px) {
   body {
-    overflow: hidden;
+    background: var(--bg-page);
+    color: var(--text-main);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    line-height: 1.3;
+  }
+
+  p {
+    line-height: 1.6;
+  }
+
+  select {
+    background-color: var(--select-bg);
+    border: 1px solid var(--select-border);
+    color: var(--select-text);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    border-radius: 0.625rem;
+    min-height: 36px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    width: 100%;
+    padding: 0 30px 0 12px;
+    appearance: none;
+  }
+
+  select:focus {
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.2);
+    outline: none;
+  }
+
+  select:hover {
+    border-color: rgba(124, 58, 237, 0.6);
+  }
+
+  select option {
+    background-color: var(--select-bg);
+    color: var(--select-text);
+    padding: 8px;
+  }
+}
+
+@layer components {
+  .app-shell {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
   }
 
   .main {
-    height: calc(100vh - 70px);
+    width: 100%;
+    flex: 1;
+    min-width: 0;
+    min-height: calc(100vh - 70px);
   }
 
   .panel-left,
   .panel-right {
-    height: 100%;
-    min-height: 0;
+    min-width: 0;
+    min-height: 55vh;
   }
 
   .editor-surface {
-    min-height: 0;
+    flex: 1 1 0%;
+    min-width: 0;
+    min-height: 360px;
+  }
+
+  @media (min-width: 1024px) {
+    html,
+    body,
+    #root,
+    .app-shell {
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .main {
+      height: calc(100vh - 70px);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel-left,
+    .panel-right {
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .editor-surface {
+      min-height: 0;
+    }
+  }
+
+  .btn-action {
+    padding: 7px 13px;
+    color: #fff;
+    border-radius: 10px;
+    border: 0;
+    outline: 0;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 13px;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .btn-action:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  }
+
+  .btn-action:active:not(:disabled) {
+    transform: translateY(0) scale(0.97);
+  }
+
+  .btn-action:focus-visible {
+    outline: 2px solid #9333ea;
+    outline-offset: 2px;
+  }
+
+  .btn-action:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .toolbar {
+    backdrop-filter: blur(12px);
+    background: var(--toolbar-bg);
+  }
+
+  .prose {
+    color: #e2e8f0;
+  }
+
+  .prose-light {
+    color: #1e293b;
+  }
+
+  .prose strong {
+    font-weight: 600;
+  }
+
+  .prose ul,
+  .prose ol {
+    margin: 0.75rem 0;
+  }
+
+  .prose li {
+    margin: 0.35rem 0;
+  }
+
+  .prose code {
+    font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+    font-size: 0.8125rem;
+  }
+
+  .prose pre {
+    margin: 0;
+    border-radius: 0.75rem;
+    overflow: auto;
+  }
+
+  .prose pre::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  .prose pre::-webkit-scrollbar-thumb {
+    background: #4f46e5;
+    border-radius: 3px;
+  }
+
+  .prose pre code.hljs {
+    background: transparent !important;
+    padding: 0 !important;
   }
 }
 
@@ -96,139 +242,6 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(180deg, #8b5cf6, #6366f1);
-}
-
-/* ─── Action Buttons ─── */
-.btn-action {
-  padding: 7px 13px;
-  color: #fff;
-  border-radius: 10px;
-  border: 0;
-  outline: 0;
-  cursor: pointer;
-  font-weight: 500;
-  font-size: 13px;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-
-.btn-action:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-}
-
-.btn-action:active:not(:disabled) {
-  transform: translateY(0) scale(0.97);
-}
-
-.btn-action:focus-visible {
-  outline: 2px solid #9333ea;
-  outline-offset: 2px;
-}
-
-.btn-action:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
-
-/* ─── Typography ─── */
-h1, h2, h3, h4, h5, h6 {
-  line-height: 1.3;
-}
-
-p {
-  line-height: 1.6;
-}
-
-/* ─── Markdown / Prose ─── */
-.prose {
-  color: #e2e8f0;
-}
-
-.prose-light {
-  color: #1e293b;
-}
-
-.prose strong {
-  font-weight: 600;
-}
-
-.prose ul,
-.prose ol {
-  margin: 0.75rem 0;
-}
-
-.prose li {
-  margin: 0.35rem 0;
-}
-
-.prose code {
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
-  font-size: 0.8125rem;
-}
-
-.prose pre {
-  margin: 0;
-  border-radius: 0.75rem;
-  overflow: auto;
-}
-
-.prose pre::-webkit-scrollbar {
-  height: 4px;
-}
-
-.prose pre::-webkit-scrollbar-thumb {
-  background: #4f46e5;
-  border-radius: 3px;
-}
-
-.prose pre code.hljs {
-  background: transparent !important;
-  padding: 0 !important;
-}
-
-/* ─── Toolbar ─── */
-.toolbar {
-  backdrop-filter: blur(12px);
-  background: var(--toolbar-bg);
-}
-
-/* ─── Native Select ─── */
-select {
-  background-color: var(--select-bg);
-  border: 1px solid var(--select-border);
-  color: var(--select-text);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-  border-radius: 0.625rem;
-  min-height: 36px;
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  width: 100%;
-  padding: 0 28px 0 12px;
-  appearance: none;
-}
-
-select:focus {
-  border-color: #7c3aed;
-  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.2);
-  outline: none;
-}
-
-select:hover {
-  border-color: rgba(124, 58, 237, 0.6);
-}
-
-select option {
-  background-color: var(--select-bg);
-  color: var(--select-text);
-  padding: 8px;
 }
 
 /* ─── Animations ─── */
@@ -327,10 +340,6 @@ select option {
   50% { opacity: 0; }
 }
 
-.flex-1.min-h-0 {
-  min-height: 0;
-}
-
 @media (max-width: 768px) {
   .btn-action {
     padding: 6px 10px;
@@ -338,7 +347,6 @@ select option {
   }
 }
 
-/* Respect user motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
